@@ -381,23 +381,24 @@ window.SUPABASE_CONFIG = __stored || {
       return data || null;
     },
 
-    async createShare(projectId, session, kind = 'project') {
+    async createShare(projectId, session, kind = 'project', title = '') {
       if (!isEnabled() || !session) throw new Error('Sign in to share a kit list.');
       const sb = makeClient(session);
       const { data, error } = await sb
         .from('shared_lists')
-        .insert(kind === 'inventory' ? { kind: 'inventory' } : { project_id: projectId })
+        .insert(kind === 'inventory' ? { kind: 'inventory', title: title.trim() || null } : { project_id: projectId })
         .select()
         .single();
       if (error) throw new Error(error.message);
       return data;
     },
 
-    // patch: any of { active, show_client, show_location, show_dates }.
+    // patch: any of { active, show_client, show_location, show_dates, title }.
     async updateShare(token, patch, session) {
       if (!isEnabled() || !session) throw new Error('Sign in to change sharing.');
       const allowed = {};
       ['active', 'show_client', 'show_location', 'show_dates'].forEach(k => { if (k in patch) allowed[k] = !!patch[k]; });
+      if ('title' in patch) allowed.title = String(patch.title || '').trim() || null;
       const sb = makeClient(session);
       const { data, error } = await sb
         .from('shared_lists')
