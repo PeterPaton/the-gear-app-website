@@ -381,24 +381,26 @@ function App() {
   const [dbStatus, setDbStatus] = useState({ state: 'idle', count: 0, msg: '' });
   const [loadTick, setLoadTick] = useState(0);
 
-  // Re-sync category from the catalog onto stored inventory rows. Users have
-  // been re-tagging items in their DB tool, but the items state captured the
-  // category at the time it was added — leaving inventory rows with stale
-  // labels. We only ever update `category` here (we don't touch name/image
-  // because the user might have edited those locally via the Edit modal).
+  // Keep inventory and kit-list rows linked to the catalog, so a name, image or
+  // category changed in the database shows on the user's gear too. Only the
+  // live database counts; the built-in sample catalog never overwrites rows.
+  const catalogById = React.useMemo(
+    () => new Map((dbStatus.state === 'local' ? [] : catalog).map(c => [c.id, c])),
+    [catalog, dbStatus.state]
+  );
   useEffect(() => {
-    if (!catalog || catalog.length === 0 || items.length === 0) return;
+    const next = window.GEAR_LINK_ROWS(items, catalogById);
+    if (next !== items) setItems(next);
+  }, [catalogById, items]);
+  useEffect(() => {
     let changed = false;
-    const next = items.map(it => {
-      const c = catalog.find(cc => cc.id === it.id || cc.UUID === it.id);
-      if (c && c.category && c.category !== it.category) {
-        changed = true;
-        return { ...it, category: c.category };
-      }
-      return it;
+    const next = {};
+    Object.keys(projectItems).forEach(pid => {
+      next[pid] = window.GEAR_LINK_ROWS(projectItems[pid], catalogById);
+      if (next[pid] !== projectItems[pid]) changed = true;
     });
-    if (changed) setItems(next);
-  }, [catalog, items]);
+    if (changed) setProjectItems(next);
+  }, [catalogById, projectItems]);
 
   // ── Supabase equipment catalog loader ─────────────────────────
   // Loads the shared equipment reference table. Re-runs when credentials change.
