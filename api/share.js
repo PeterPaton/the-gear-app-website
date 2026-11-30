@@ -7,7 +7,7 @@
 // WhatsApp, iMessage and Slack, which don't run JavaScript, get a real title,
 // and so it loads fast on a phone. Data comes from the get_shared_kit()
 // database function, which only returns anything for an active link and only
-// a fixed set of fields (see supabase/migrations/20261119150000_shared_lists.sql).
+// a fixed set of fields (see supabase/migrations/, latest 20261130130000_share_folders.sql).
 //
 // The slug is cosmetic ("salt-road-" in front of the token); only the last 20
 // hex characters are used. Everything from the database is escaped before it
@@ -142,6 +142,29 @@ ${body}
 
 const SIGNUP = '/?utm_source=share&amp;utm_medium=kitlist&amp;utm_content=footer';
 
+// A project's kit list is grouped by category.
+function categorySections(items) {
+  const byCat = new Map();
+  items.forEach((it) => { if (!byCat.has(it.category)) byCat.set(it.category, []); byCat.get(it.category).push(it); });
+  return Array.from(byCat, ([label, list]) => ({ label, list }));
+}
+
+// A shared inventory matches the Inventory page: the owner's folders in order,
+// then everything else under "Items", A–Z within each.
+function folderSections(items) {
+  const folders = new Map();
+  const loose = [];
+  items.forEach((it) => {
+    if (it.folder === null) { loose.push(it); return; }
+    if (!folders.has(it.folder)) folders.set(it.folder, { label: it.folderName, list: [] });
+    folders.get(it.folder).list.push(it);
+  });
+  const sections = Array.from(folders.keys()).sort((a, b) => a - b).map((k) => folders.get(k));
+  if (loose.length) sections.push({ label: 'Items', list: loose });
+  sections.forEach((sec) => sec.list.sort((a, b) => a.name.localeCompare(b.name)));
+  return sections;
+}
+
 export function renderSharePage(kit, { origin, path }) {
   const rawItems = Array.isArray(kit.items) ? kit.items.slice(0, MAX_ITEMS) : [];
   const items = rawItems.map((it) => ({
@@ -149,6 +172,8 @@ export function renderSharePage(kit, { origin, path }) {
     category: String((it && it.category) || 'other').trim().toLowerCase() || 'other',
     qty: Math.max(1, Math.min(9999, parseInt(it && it.qty, 10) || 1)),
     image: safeImage(it && it.image_url),
+    folder: it && Number.isInteger(it.folder) ? it.folder : null,
+    folderName: String((it && it.folder_name) || 'Untitled folder'),
   }));
   const totalQty = items.reduce((s, it) => s + it.qty, 0);
   const isInv = kit.kind === 'inventory';
@@ -160,16 +185,11 @@ export function renderSharePage(kit, { origin, path }) {
     .map(([k, v]) => `<div class="fact"><dt>${k}</dt><dd>${esc(v)}</dd></div>`)
     .join('');
 
-  const order = [];
-  const byCat = {};
-  items.forEach((it) => { if (!byCat[it.category]) { byCat[it.category] = []; order.push(it.category); } byCat[it.category].push(it); });
-
-  const rows = order.map((cat) => {
-    const list = byCat[cat];
-    return `<div class="group"><span>${esc(cat)}</span><span>${list.length}</span></div><ul>` +
+  const rows = (isInv ? folderSections(items) : categorySections(items)).map(({ label, list }) =>
+    `<div class="group"><span>${esc(label)}</span><span>${list.length}</span></div><ul>` +
       list.map((it) => `<li class="row"><div class="c-img">${it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</div><div class="c-name">${esc(it.name)}</div><div class="c-cat">${esc(it.category)}</div><div class="c-qty${it.qty > 1 ? ' multi' : ''}">×${it.qty}</div></li>`).join('') +
-      '</ul>';
-  }).join('');
+      '</ul>'
+  ).join('');
 
   const body = `
 <section class="head"><div class="in">

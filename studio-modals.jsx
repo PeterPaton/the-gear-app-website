@@ -914,7 +914,7 @@
           <div style={{ ...note, fontFamily: S.mono, fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Loading…</div>
         ) : share === null ? (
           <React.Fragment>
-            <div style={note}>Anyone with the link can see your {what} without an account: item names, photos, categories and quantities. You can turn the link off whenever you like.</div>
+            <div style={note}>Anyone with the link can see your {what} without an account: item names, photos, categories{isInv ? ', quantities and folder names' : ' and quantities'}. You can turn the link off whenever you like.</div>
             <div style={note}>{isInv ? 'Your name and email are not shown. The link always shows your current inventory, so changes you make appear on it.' : 'Your client, location and shoot dates stay hidden unless you choose to show them.'}</div>
             {titleField}
             <div><button style={S.btnP} disabled={busy} onClick={create}>{busy ? 'Creating…' : 'Create link'}</button></div>
