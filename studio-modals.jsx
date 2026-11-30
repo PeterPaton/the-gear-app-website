@@ -843,18 +843,19 @@
     const [busy, setBusy] = useState(false);
     const [copied, setCopied] = useState(false);
     const inputRef = React.useRef(null);
+    const [title, setTitle] = useState(''); // inventory links only; blank = "Inventory"
 
     React.useEffect(() => {
       let live = true;
       window.GEAR_DB.loadShare(project.id, session, isInv ? 'inventory' : 'project')
-        .then(row => { if (live) setShare(row); })
+        .then(row => { if (live) { setShare(row); setTitle((row && row.title) || ''); } })
         .catch(e => { if (live) { setError(e.message || 'Could not load sharing.'); setShare(null); } });
       return () => { live = false; };
     }, [project.id]);
 
     // The slug is for people reading the link; only the token after it matters.
-    const slug = isInv ? 'inventory' : String(project.name || '').toLowerCase().normalize('NFKD')
-      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30).replace(/-+$/, '') || 'kit-list';
+    const slug = String((isInv ? share && share.title : project.name) || '').toLowerCase().normalize('NFKD')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30).replace(/-+$/, '') || (isInv ? 'inventory' : 'kit-list');
     const url = share ? `${window.location.origin}/s/${slug}-${share.token}` : '';
 
     const friendly = (e) => /foreign key|violates/i.test(e.message || '')
@@ -865,13 +866,19 @@
       try { await fn(); } catch (e) { setError(friendly(e)); }
       setBusy(false);
     };
-    const create = () => run(async () => { setShare(await window.GEAR_DB.createShare(project.id, session, isInv ? 'inventory' : 'project')); });
+    const create = () => run(async () => { setShare(await window.GEAR_DB.createShare(project.id, session, isInv ? 'inventory' : 'project', title)); });
     const patch = (p) => run(async () => {
       const prev = share;
       setShare({ ...share, ...p });
       try { setShare(await window.GEAR_DB.updateShare(share.token, p, session)); }
       catch (e) { setShare(prev); throw e; }
     });
+    // Saves when the field loses focus, on Enter, and when the window is closed.
+    const saveTitle = () => {
+      const next = title.trim();
+      if (share && next !== (share.title || '')) patch({ title: next });
+    };
+    const close = () => { saveTitle(); onClose(); };
     const copy = async () => {
       try { await navigator.clipboard.writeText(url); }
       catch (e) { if (inputRef.current) { inputRef.current.select(); try { document.execCommand('copy'); } catch (e2) { /* selected for manual copy */ } } }
@@ -882,8 +889,17 @@
       .filter(([, , v]) => v && String(v).trim());
     const note = { fontSize: 13, lineHeight: 1.55, color: T.textMute };
 
+    const titleField = isInv && (
+      <div style={S.field}>
+        <div style={S.label}>Title on the shared page</div>
+        <input value={title} maxLength={80} placeholder="Inventory" aria-label="Title on the shared page"
+               onChange={e => setTitle(e.target.value)} onBlur={saveTitle}
+               onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }} style={S.input} />
+      </div>
+    );
+
     return (
-      <ModalShell title={isInv ? 'Share inventory' : 'Share kit list'} onClose={onClose} width={520}
+      <ModalShell title={isInv ? 'Share inventory' : 'Share kit list'} onClose={close} width={520}
         footer={
           <React.Fragment>
             {share && (
@@ -891,7 +907,7 @@
                 {share.active ? 'Turn off link' : 'Turn on link'}
               </button>
             )}
-            <button style={S.btnP} onClick={onClose}>Done</button>
+            <button style={S.btnP} onClick={close}>Done</button>
           </React.Fragment>
         }>
         {share === undefined ? (
@@ -900,10 +916,12 @@
           <React.Fragment>
             <div style={note}>Anyone with the link can see your {what} without an account: item names, photos, categories and quantities. You can turn the link off whenever you like.</div>
             <div style={note}>{isInv ? 'Your name and email are not shown. The link always shows your current inventory, so changes you make appear on it.' : 'Your client, location and shoot dates stay hidden unless you choose to show them.'}</div>
+            {titleField}
             <div><button style={S.btnP} disabled={busy} onClick={create}>{busy ? 'Creating…' : 'Create link'}</button></div>
           </React.Fragment>
         ) : (
           <React.Fragment>
+            {titleField}
             <div style={S.field}>
               <div style={S.label}>Link</div>
               <div style={{ display: 'flex' }}>
