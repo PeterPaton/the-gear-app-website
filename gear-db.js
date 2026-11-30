@@ -66,6 +66,26 @@ window.SUPABASE_CONFIG = __stored || {
   anonKey: '',
 };
 
+// Inventory and kit-list rows keep a copy of the catalog item's name, image and
+// category. The catalog wins: this refreshes every linked row from it.
+// Rows link through equipment_id; pre-refactor rows use the catalog id as their
+// own id. Custom items match nothing and are left alone. Returns the same array
+// when nothing changed, so it is safe to call from a state effect.
+window.GEAR_LINK_ROWS = function (rows, byId) {
+  let changed = false;
+  const next = rows.map(row => {
+    const c = byId.get(row.equipment_id || row.id);
+    if (!c) return row;
+    const name = c.name || row.name;
+    const category = c.category || row.category;
+    const image_url = c.image_url || null;
+    if (name === row.name && category === row.category && image_url === (row.image_url || null)) return row;
+    changed = true;
+    return { ...row, name, category, image_url };
+  });
+  return changed ? next : rows;
+};
+
 (function () {
   // Read live each call — the module-load value of SUPABASE_CONFIG may be
   // empty on first run (before App's catalog effect writes it), so a captured

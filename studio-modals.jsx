@@ -109,6 +109,9 @@
   function EditItemModal({ item, onClose, onSave }) {
     const [form, setForm] = useState({ ...item });
     const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+    // Name and category of a catalog-linked item follow the database.
+    const linked = !!item.equipment_id;
+    const lockedStyle = linked ? { opacity: 0.6, cursor: 'not-allowed' } : null;
     return (
       <ModalShell title={item.id ? 'Edit Item' : 'New Item'} onClose={onClose} footer={
         <React.Fragment>
@@ -120,13 +123,15 @@
           <img src={window.GEAR.itemImage(form)} onError={(e) => { e.currentTarget.src = window.GEAR_PLACEHOLDER(form.category || 'Camera'); }} style={{ width: 88, height: 88, background: T.paperLight, objectFit: 'cover', flexShrink: 0 }} alt="" />
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
             <label style={S.label}>Item name</label>
-            <input style={S.input} value={form.name || ''} onChange={e => set('name', e.target.value)} autoFocus />
+            <input style={{ ...S.input, ...lockedStyle }} value={form.name || ''} onChange={e => set('name', e.target.value)} readOnly={linked} autoFocus={!linked} />
+            {linked && <div style={{ fontSize: 11, opacity: 0.6 }}>Name and category come from the database.</div>}
           </div>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
           <div style={S.field}>
             <label style={S.label}>Category</label>
-            <select style={S.input} value={form.category || 'Camera'} onChange={e => set('category', e.target.value)}>
+            <select style={{ ...S.input, ...lockedStyle }} value={form.category || 'Camera'} onChange={e => set('category', e.target.value)} disabled={linked}>
+              {linked && form.category && !window.GEAR_CATEGORIES.includes(form.category) && <option>{form.category}</option>}
               {window.GEAR_CATEGORIES.filter(c => c !== 'All').map(c => <option key={c}>{c}</option>)}
             </select>
           </div>
