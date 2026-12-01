@@ -382,8 +382,7 @@
   // ─── Projects ───────────────────────────────────────────────────────
   // One project as a folder card, same as the laptop: status and shoot date,
   // the name in spaced caps, a big orange item count, then a grid of white
-  // thumbnail tiles split by 1px black rules. The dot texture is on these
-  // cards only.
+  // thumbnail tiles split by 1px black rules.
   function ProjectFolder({ p, rows, onOpen }) {
     const loaded = !!rows;
     const list = rows || [];
@@ -422,8 +421,8 @@
             <span style={{ ...S.pill('transparent', '#fff'), ...tag }}>{p.status}</span>
             {p.shoot && <span style={{ fontFamily: S.mono, fontSize: 10, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.5)', textAlign: 'right' }}>{p.shoot}</span>}
           </div>
-          <div style={{ fontFamily: S.mono, fontSize: 14, letterSpacing: '0.14em', textTransform: 'uppercase', lineHeight: 1.35, marginTop: 12, color: 'rgba(255,255,255,0.88)', wordBreak: 'break-word' }}>{p.name}</div>
-          {meta && <div style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.5)', marginTop: 2 }}>{meta}</div>}
+          <div style={{ fontFamily: S.mono, fontSize: 14, letterSpacing: '0.14em', textTransform: 'uppercase', lineHeight: 1.35, marginTop: 12, color: 'rgba(255,255,255,0.88)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</div>
+          <div style={{ fontSize: 12.5, lineHeight: '18px', height: 18, color: 'rgba(255,255,255,0.5)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{meta}</div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginTop: 10, fontFamily: S.mono }}>
             <span style={{ fontSize: 40, lineHeight: 1, color: T.orange }}>{loaded ? qty : '…'}</span>
             <span style={{ fontSize: 12, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)' }}>Item{qty === 1 ? '' : 's'}</span>
@@ -833,8 +832,8 @@
   const rowSub = { fontSize: 9, fontFamily: S.mono, color: T.textMute, textTransform: 'uppercase', letterSpacing: '0.08em', marginTop: 3 };
   const qtyChip = { fontFamily: S.mono, fontSize: 12, color: T.textMute, flexShrink: 0, whiteSpace: 'nowrap' };
   const stepBtn = { width: 34, height: 34, background: 'none', border: 'none', fontSize: 18, color: T.ink, cursor: 'pointer' };
-  // Project folder card: ink with the dot texture (project cards only) and white thumbnail tiles.
-  const folderCard = { background: `${T.ink} radial-gradient(circle, rgba(255,255,255,0.14) 1px, transparent 1.2px) 0 0 / 22px 22px`, color: '#fff', border: `1px solid ${T.ink}`, cursor: 'pointer' };
+  // Project folder card: plain ink with white thumbnail tiles.
+  const folderCard = { background: T.ink, color: '#fff', border: `1px solid ${T.ink}`, cursor: 'pointer' };
   const folderTile = { position: 'relative', aspectRatio: '1 / 1', background: '#fff', overflow: 'hidden' };
   // Ink fact cells for the project header (labels dim, values white).
   const darkCell = { padding: '8px 14px', borderBottom: '1px solid #333', minWidth: 0 };
