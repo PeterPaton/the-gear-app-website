@@ -505,7 +505,7 @@
 
   const barSolid = { background: T.orange, color: '#fff', border: 'none', padding: '7px 16px', fontSize: 11, fontFamily: S.mono, fontWeight: 700, cursor: 'pointer', letterSpacing: '0.06em', textTransform: 'uppercase' };
   const barGhost = { background: 'transparent', color: 'rgba(255,255,255,0.6)', border: 'none', padding: '7px 10px', fontSize: 11, fontFamily: S.mono, cursor: 'pointer', letterSpacing: '0.06em', textTransform: 'uppercase' };
-  const menuItem = { display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left', background: 'none', border: 'none', padding: '8px 10px', fontSize: 13, fontFamily: S.sans, color: T.ink, cursor: 'pointer' };
+  const menuItem = { display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left', background: 'none', border: 'none', padding: '8px 10px', fontSize: 13, fontFamily: S.sans, textTransform: 'uppercase', color: T.ink, cursor: 'pointer' };
 
   window.STUDIO_INVENTORY = InventoryPage;
 })();
