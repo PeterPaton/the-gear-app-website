@@ -6,7 +6,8 @@
 
   // Project card in the folder style: status + date, the name in spaced caps,
   // a big orange item count, then a 5-column grid of white thumbnail tiles
-  // split by 1px black rules. The dot texture lives on this card only.
+  // split by 1px black rules. Every card is the same size: always three rows of
+  // tiles, and the name and client lines never wrap or collapse.
   function ProjectCard({ p, items, editMode, onOpen, onDelete, onRename }) {
     const [hot, setHot] = useState(false);
     const totalQty = items.reduce((s, pi) => s + (pi.qty || 0), 0);
@@ -20,10 +21,10 @@
       ? { background: T.orange, color: '#fff', border: `1px solid ${T.orange}` }
       : { background: 'rgba(255,255,255,0.12)', color: '#fff', border: '1px solid rgba(255,255,255,0.28)' };
 
-    // Two rows of tiles, three once there are more than ten items. When there
-    // are more items than tiles the last tile reads +N.
+    // Three rows of tiles. When there are more items than tiles the last tile
+    // reads +N.
     const n = items.length;
-    const cells = n > 10 ? 15 : 10;
+    const cells = 15;
     const cap = n > cells ? cells - 1 : cells;
     const tiles = [];
     for (let i = 0; i < cells; i++) {
@@ -74,9 +75,9 @@
               style={{ display: 'block', width: '100%', margin: '14px 0 4px', background: '#fff', border: `1px solid ${T.paperEdge}`, outline: 'none', fontSize: 16, lineHeight: 1.2, fontFamily: S.mono, padding: '4px 8px', color: T.ink }}
             />
           ) : (
-            <div style={{ fontFamily: S.mono, fontSize: 14, letterSpacing: '0.14em', textTransform: 'uppercase', lineHeight: 1.35, margin: '14px 0 0', color: 'rgba(255,255,255,0.88)' }}>{p.name}</div>
+            <div style={{ fontFamily: S.mono, fontSize: 14, letterSpacing: '0.14em', textTransform: 'uppercase', lineHeight: 1.35, margin: '14px 0 0', color: 'rgba(255,255,255,0.88)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={p.name}>{p.name}</div>
           )}
-          {meta && <div style={{ fontSize: 12.5, color: 'rgba(255,255,255,0.5)', marginTop: 2 }}>{meta}</div>}
+          <div style={{ fontSize: 12.5, lineHeight: '18px', height: 18, color: 'rgba(255,255,255,0.5)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{meta}</div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginTop: 12, fontFamily: S.mono }}>
             <span style={{ fontSize: 44, lineHeight: 1, color: T.orange }}>{totalQty}</span>
             <span style={{ fontSize: 12, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)' }}>Item{totalQty === 1 ? '' : 's'}</span>
@@ -139,7 +140,7 @@
         </div>
 
         <div style={{ flex: 1, overflowY: 'auto', padding: '18px 24px', background: T.paper }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 14, alignItems: 'start' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: 14, gridAutoRows: '1fr' }}>
             {filtered.map(p => (
               <ProjectCard key={p.id} p={p} items={projectItems[p.id] || []} editMode={editMode} onDelete={onDeleteProject} onRename={onRenameProject} onOpen={() => { onSelectProject(p.id); onOpenProject(p.id); }} />
             ))}
@@ -153,7 +154,7 @@
     );
   }
 
-  const card = { background: `${T.ink} radial-gradient(circle, rgba(255,255,255,0.14) 1px, transparent 1.2px) 0 0 / 22px 22px`, color: '#fff', border: `1px solid ${T.ink}`, outlineOffset: -1, cursor: 'pointer', transition: 'border-color .12s', position: 'relative', display: 'flex', flexDirection: 'column' };
+  const card = { background: T.ink, color: '#fff', border: `1px solid ${T.ink}`, outlineOffset: -1, cursor: 'pointer', transition: 'border-color .12s', position: 'relative', display: 'flex', flexDirection: 'column' };
   const delBtn = { position: 'absolute', top: 10, right: 10, width: 24, height: 24, border: `1px solid #f3d9d0`, background: '#fff', color: '#c44a2c', cursor: 'pointer', fontSize: 14, lineHeight: 1, zIndex: 2 };
   const tileGrid = { display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 1, background: '#000', borderTop: '1px solid #000', borderBottom: '1px solid #000' };
   const tile = { position: 'relative', aspectRatio: '1 / 1', background: '#fff', overflow: 'hidden' };
